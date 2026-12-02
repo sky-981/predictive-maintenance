@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import mlflow
+import numpy as np
 import pandas as pd
 from lightgbm import LGBMClassifier
 from sklearn.metrics import (
@@ -42,7 +43,7 @@ def train_failure_classifier(data_dir: Path) -> str:
 
     model = LGBMClassifier(class_weight="balanced", random_state=0, n_jobs=2, verbosity=-1)
     model.fit(x_train, y_train)
-    scores = model.predict_proba(x_val)[:, 1]
+    scores = np.asarray(model.predict_proba(x_val))[:, 1]
     predicted = scores >= BASELINE_THRESHOLD
     precision, recall, _ = precision_recall_curve(y_val, scores)
     metrics = {
